@@ -1,0 +1,61 @@
+
+name: Terraform Azure Remote Backend
+
+on:
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -out=tfplan
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan
+
+      - name: Verify Remote State Blob
+        run: |
+          EXISTS=$(az storage blob exists \
+            --account-name tfstate3331lesson \
+            --container-name tfstate \
+            --name terraform.tfstate \
+            --auth-mode login \
+            --query exists \
+            --output tsv)
+
+          if [ "$EXISTS" != "true" ]; then
+            echo "ERROR: terraform.tfstate was not found in Azure Blob Storage!"
+            exit 1
+          fi
+
+          echo "SUCCESS: terraform.tfstate exists in Azure Blob Storage."
