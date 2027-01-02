@@ -3,6 +3,8 @@
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,9 +12,9 @@ permissions:
   contents: read
 
 env:
-  ARM_CLIENT_ID: eacf0706-a831-423a-b5ca-0930ded7ff68
-  ARM_SUBSCRIPTION_ID: 0a4c7720-f6d6-4b9a-8aad-4e7a73f6d9d9
-  ARM_TENANT_ID: c648edff-0840-464a-a904-854e44f89d75
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
   ARM_USE_OIDC: true
 
 jobs:
@@ -24,9 +26,9 @@ jobs:
       - name: Azure Login with OIDC
         uses: azure/login@v2
         with:
-          client-id: eacf0706-a831-423a-b5ca-0930ded7ff68
-          tenant-id: c648edff-0840-464a-a904-854e44f89d75
-          subscription-id: 0a4c7720-f6d6-4b9a-8aad-4e7a73f6d9d9
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - uses: hashicorp/setup-terraform@v3
 
