@@ -20,8 +20,7 @@ terraform {
 
 provider "azurerm" {
   features {}
-  use_oidc        = true
-  subscription_id = "0a4c7720-f6d6-4b9a-8aad-4e7a73f6d9d9"
+  use_oidc = true
 }
 
 resource "terraform_data" "remote_state_test" {
@@ -31,3 +30,5 @@ resource "terraform_data" "remote_state_test" {
 output "state_test" {
   value = terraform_data.remote_state_test.output
 }
+
+
